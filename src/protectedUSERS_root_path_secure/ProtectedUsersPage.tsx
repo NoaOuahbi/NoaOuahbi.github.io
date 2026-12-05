@@ -15,7 +15,10 @@ type ProtectedUser = {
 
 type PageState = 'loading' | 'signed-out' | 'signed-in' | 'error';
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL?.trim().replace(/\/+$/, '') ?? '';
+const API_BASE_URL = (
+  import.meta.env.VITE_FAMILY_AUTH_API_URL?.trim()
+  || 'https://simoouahbi-family-auth.simoouahbi-412.workers.dev'
+).replace(/\/+$/, '');
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
@@ -60,7 +63,7 @@ export default function ProtectedUsersPage() {
 
   useEffect(() => {
     if (!API_BASE_URL) {
-      setErrorMessage('The API URL is not configured. Set VITE_API_BASE_URL for this frontend.');
+      setErrorMessage('The family auth API URL is not configured. Set VITE_FAMILY_AUTH_API_URL for this frontend.');
       setPageState('error');
       return;
     }
@@ -126,7 +129,7 @@ export default function ProtectedUsersPage() {
           <span className="protected-users-icon"><ShieldCheck size={23} /></span>
           <p className="eyebrow">FAMILY-ONLY AREA</p>
           <h1 id="protected-users-title">Guardian access</h1>
-          <p>Only guardian-approved adult GitHub accounts configured by the family can sign in here. This is not a child account.</p>
+          <p>Simoouahbi, NoaOuahbi, and ADAMGHALIOUAHBI can sign in on the family sites.</p>
         </div>
 
         {authNotice && pageState !== 'signed-in' && (
@@ -144,7 +147,7 @@ export default function ProtectedUsersPage() {
             {loginUrl
               ? <a className="primary-button" href={loginUrl}><Github size={18} /> Continue with GitHub</a>
               : <p className="protected-users-alert">GitHub sign-in is unavailable until the API URL is configured.</p>}
-            <p>First sign-in creates your protected user record. Later sign-ins update the same record.</p>
+            <p>First sign-in creates your protected user record. Later sign-ins update the same family record.</p>
           </div>
         )}
         {pageState === 'signed-in' && user && (

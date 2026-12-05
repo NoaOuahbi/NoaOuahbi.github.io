@@ -71,11 +71,11 @@ See [`SECURITY.md`](./SECURITY.md) for reporting and configuration details.
 | 🦀 Rust | 12.5% | 1.1% | 1 | `.rs` | [Open](./starters/rust/README.md) |
 | 🐹 Go | 12.5% | 0.9% | 2 | `.go` | [Open](./starters/go/README.md) |
 | 🐍 Python | 12.5% | 2.2% | 4 | `.py` | [Open](./starters/python/README.md) |
-| 🔷 TypeScript | 12.5% | 61.0% | 27 | `.ts, .tsx` | [Open](./starters/typescript/README.md) |
+| 🔷 TypeScript | 12.5% | 60.6% | 27 | `.ts, .tsx` | [Open](./starters/typescript/README.md) |
 | ⚡ JavaScript | 12.5% | 0.9% | 4 | `.js, .mjs, .cjs` | [Open](./starters/javascript/README.md) |
 | 🗃️ SQL | 12.5% | 0.8% | 5 | `.sql` | [Open](./starters/sql/README.md) |
-| 🎨 CSS | 12.5% | 32.3% | 6 | `.css` | [Open](./starters/css/README.md) |
-| 🌐 HTML | 12.5% | 0.8% | 2 | `.html, .htm` | [Open](./starters/html/README.md) |
+| 🎨 CSS | 12.5% | 32.8% | 6 | `.css` | [Open](./starters/css/README.md) |
+| 🌐 HTML | 12.5% | 0.7% | 2 | `.html, .htm` | [Open](./starters/html/README.md) |
 <!-- language-metrics:end -->
 
 Metrics are generated before development and production builds with
@@ -94,3 +94,5 @@ Push notifications need a backend and are not enabled yet.
 ## License
 
 Source code is released under the MIT License. See [`LICENSE`](./LICENSE).
+
+

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ListMusic, Music2, Pause, Play, Plus, Share2, SkipBack, SkipForward, Trash2, Upload, Volume2, VolumeX, X } from 'lucide-react';
+import { Music2, Pause, Play, Plus, Share2, Shuffle, SkipBack, SkipForward, Square, Trash2, Upload, Volume2, VolumeX, X } from 'lucide-react';
 import { PUBLIC_PLAYLIST } from '../music/playlist';
 import { addDeviceTracks, chooseAudioFiles, readDeviceTracks, removeDeviceTrack, type StoredDeviceTrack } from '../music/library';
 import {
@@ -188,6 +188,10 @@ function hasAudibleVideo() {
 }
 
 export default function MusicPlayer() {
+  return <ConfiguredMusicPlayer />;
+}
+
+function ConfiguredMusicPlayer() {
   const audio = useRef<HTMLAudioElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const restoredTime = useRef(0);
@@ -216,7 +220,7 @@ export default function MusicPlayer() {
   const [syncCodeInput, setSyncCodeInput] = useState('');
   const [additionalDeviceCode, setAdditionalDeviceCode] = useState('');
   const [syncConnectionStatus, setSyncConnectionStatus] = useState<'unconfigured' | 'connecting' | 'connected' | 'disconnected'>('unconfigured');
-  const [syncUploadStatus, setSyncUploadStatus] = useState<'idle' | 'uploading' | 'ready' | 'error'>('idle');
+  const [syncUploadStatus, setSyncUploadStatus] = useState<'idle' | 'local-only'>('idle');
   const [syncStateReady, setSyncStateReady] = useState(false);
   const [syncClientId] = useState(createMusicSyncClientId);
   const syncConnection = useRef<MusicSyncConnection | null>(null);
@@ -244,6 +248,7 @@ export default function MusicPlayer() {
   const syncOwnerRef = useRef<string | null>(null);
   const playFromSyncRef = useRef<() => void>(() => {});
   const [useNativePlayback, setUseNativePlayback] = useState(false);
+  const [isShuffleEnabled, setIsShuffleEnabled] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [activeLibraryTab, setActiveLibraryTab] = useState<'playlist' | 'add' | 'share'>('playlist');
   const [showMusicTutorial, setShowMusicTutorial] = useState(false);
@@ -483,6 +488,16 @@ export default function MusicPlayer() {
     }
   }, [tracks]);
 
+  const selectNextTrack = useCallback((continuePlaying = false) => {
+    if (!tracks.length) return;
+    let nextIndex = (activeIndex + 1) % tracks.length;
+    if (isShuffleEnabled && tracks.length > 1) {
+      const randomIndex = Math.floor(Math.random() * (tracks.length - 1));
+      nextIndex = randomIndex >= activeIndex ? randomIndex + 1 : randomIndex;
+    }
+    selectTrack(nextIndex, continuePlaying);
+  }, [activeIndex, isShuffleEnabled, selectTrack, tracks.length]);
+
   const play = useCallback(async (enhance = false, fromSync = false) => {
     const element = audio.current;
     if (!element || !activeTrack) return;
@@ -696,15 +711,13 @@ export default function MusicPlayer() {
       })),
     ];
     const hasImportedFiles = deviceTracks.length > 0;
-    setSyncUploadStatus(hasImportedFiles ? 'uploading' : 'idle');
+    setSyncUploadStatus(hasImportedFiles ? 'local-only' : 'idle');
     let active = true;
     void connection.syncLibrary(localTracks).then((syncedTracks) => {
       if (!active) return;
       setSharedTracks(syncedTracks);
-      setSyncUploadStatus(hasImportedFiles ? 'ready' : 'idle');
     }).catch((error: unknown) => {
       if (!active) return;
-      setSyncUploadStatus(hasImportedFiles ? 'error' : 'idle');
       setMessage(error instanceof Error ? `The library could not be shared: ${error.message}` : 'The library could not be shared.');
     });
     return () => { active = false; };
@@ -972,6 +985,35 @@ export default function MusicPlayer() {
     void play(true);
   };
 
+  const stopPlayback = () => {
+    const element = audio.current;
+    if (syncConnection.current) {
+      sendSyncCommand({ type: 'pause' });
+      if (syncLeaderRef.current) {
+        syncLeaderRef.current = false;
+        syncOwnerRef.current = null;
+        void syncConnection.current.lease('release').catch((error: unknown) => {
+          setMessage(error instanceof Error ? `The sync lock could not be released: ${error.message}` : 'The sync lock could not be released.');
+        });
+      }
+    }
+    if (!element) return;
+    pausedByVideoRef.current = false;
+    playAfterLoad.current = false;
+    element.pause();
+    setIsPlaying(false);
+    setProgress(0);
+    setNeedsResume(false);
+    lastSavedSecond.current = -1;
+    try {
+      if (element.readyState > 0) element.currentTime = 0;
+      if (activeTrack) savePlayer(activeTrack.id, 0, false);
+      setMessage('');
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Playback could not be stopped.');
+    }
+  };
+
   const toggleMute = () => {
     const muted = !isMuted;
     setIsMuted(muted);
@@ -1015,7 +1057,7 @@ export default function MusicPlayer() {
         onPause={() => setIsPlaying(false)}
         onEnded={() => {
           setIsPlaying(false);
-          if (tracks.length > 1) selectTrack((activeIndex + 1) % tracks.length, true);
+          if (tracks.length > 1) selectNextTrack(true);
         }}
         onError={() => {
           if (activeTrack) setMessage(`Could not load “${activeTrack.title}”. Check the audio URL or file.`);
@@ -1068,8 +1110,7 @@ export default function MusicPlayer() {
           <p className="privacy-note">Tracks stay local until paired.</p>
           <div className="music-sync-settings">
             <h3>Sync music across clients</h3>
-            {syncUploadStatus === 'uploading' && <p className="privacy-note" role="status">Uploading imported audio to the shared room. Keep this site open.</p>}
-            {syncUploadStatus === 'ready' && <p className="privacy-note" role="status">Imported audio is uploaded and ready to play on other connected sites.</p>}
+            {syncUploadStatus === 'local-only' && <p className="privacy-note" role="status">Imported audio stays on this device. Only audio URLs sync between paired sites.</p>}
             <p>{!isMusicSyncConfigured()
               ? 'The shared relay must be deployed and configured before sync can connect.'
               : syncPairing
@@ -1132,7 +1173,7 @@ export default function MusicPlayer() {
           <div className="add-music-panel">
             <button type="button" className="secondary-button" onClick={() => void openAudioPicker()}><Upload size={15} /> Add audio files</button>
             <input ref={fileInput} className="visually-hidden" type="file" accept="audio/*" multiple onChange={(event) => void addFiles(event.currentTarget.files)} />
-            <p className="storage-note">Imported files use this browser's File System (OPFS) or IndexedDB. Pairing uploads these audio files to the shared room; the relay stores audio in MongoDB GridFS.</p>
+            <p className="storage-note">Imported audio stays in this browser and is only available on this device. To share music across paired sites, use an audio URL.</p>
             <form className="url-form" onSubmit={addUrl}>
               <label htmlFor="track-title">Save an audio URL to this device</label>
               <input id="track-title" value={urlTitle} onChange={(event) => setUrlTitle(event.target.value)} placeholder="Track title (optional)" />
@@ -1153,7 +1194,9 @@ export default function MusicPlayer() {
       <div className="player-controls">
         <button type="button" className="player-icon" aria-label="Previous track" title="Previous track" disabled={tracks.length < 2} onClick={() => selectTrack((activeIndex - 1 + tracks.length) % tracks.length, Boolean(audio.current && !audio.current.paused))}><SkipBack size={16} /></button>
         <button type="button" className="play-button" aria-label={isPlaying ? 'Pause music' : needsResume ? 'Resume music' : 'Play music'} title={isPlaying ? 'Pause' : needsResume ? 'Resume' : 'Play'} disabled={!activeTrack} onClick={togglePlayback}>{isPlaying ? <Pause size={15} fill="currentColor" /> : <Play size={15} fill="currentColor" />}</button>
-        <button type="button" className="player-icon" aria-label="Next track" title="Next track" disabled={tracks.length < 2} onClick={() => selectTrack((activeIndex + 1) % tracks.length, Boolean(audio.current && !audio.current.paused))}><SkipForward size={16} /></button>
+        <button type="button" className="player-icon" aria-label="Stop music" title="Stop" disabled={!activeTrack} onClick={stopPlayback}><Square size={14} fill="currentColor" /></button>
+        <button type="button" className="player-icon" aria-label="Next track" title="Next track" disabled={tracks.length < 2} onClick={() => selectNextTrack(Boolean(audio.current && !audio.current.paused))}><SkipForward size={16} /></button>
+        <button type="button" className="player-icon shuffle-toggle" aria-label="Shuffle tracks" title="Shuffle tracks" aria-pressed={isShuffleEnabled} disabled={tracks.length < 2} onClick={() => setIsShuffleEnabled((enabled) => !enabled)}><Shuffle size={16} /></button>
       </div>
       <div className="volume-control">
         <button type="button" className="player-icon" aria-label={isMuted ? 'Unmute all paired players' : 'Mute all paired players'} title={isMuted ? 'Unmute all paired players' : 'Mute all paired players'} onClick={toggleMute}>
@@ -1182,7 +1225,6 @@ export default function MusicPlayer() {
       <div className="player-progress" aria-label="Track progress">
         <span style={{ width: `${progress * 100}%` }} />
       </div>
-      <button type="button" className="player-icon library-toggle" aria-label="Manage playlist" title="Manage playlist" onClick={() => setIsOpen((open) => !open)}><ListMusic size={18} /></button>
       <span className="visually-hidden" role="status">{message || (needsResume ? 'Playback position restored. Click or tap anywhere to resume.' : '')}</span>
     </div>
   );
