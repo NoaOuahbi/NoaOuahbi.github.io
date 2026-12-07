@@ -1,4 +1,5 @@
 import React, { lazy, Suspense, useEffect, useState } from 'react';
+import SocialFollowWidget from './components/SocialFollowWidget';
 import { NOA_STORAGE_KEYS, readNoaCookie, setNoaCookie, writeSessionPreference } from './clientStorage';
 import {
   ArrowUpRight,
@@ -190,10 +191,11 @@ function HomePage() {
           <p className="hero-subtitle">A gentle family space celebrating everyday moments, playful discoveries, stories, music, and the people who make Noa feel loved.</p>
           <div className="hero-actions standardized-actions">
             <a className="primary-button logo-button hero-cta" href="https://0661619230.com"><ThemeModeIcon /> 0661619230.com <ArrowUpRight size={16} /></a>
-            <a className="secondary-button hero-cta" href="https://github.com/simoouahbiGHALINOA" target="_blank" rel="noreferrer"><Github size={16} /> GitHub profile <ArrowUpRight size={15} /></a>
+            <a className="secondary-button hero-cta" href="https://github.com/NoaOuahbi" target="_blank" rel="noreferrer"><Github size={16} /> GitHub profile <ArrowUpRight size={15} /></a>
             <a className="secondary-button hero-cta" href="/about.html"><Info size={16} /> About <ArrowUpRight size={15} /></a>
             <a className="secondary-button hero-cta" href="/music.html"><AudioLines size={16} /> Music <ArrowUpRight size={15} /></a>
           </div>
+           <SocialFollowWidget />
           <p className="hero-caption">Family-managed · child privacy first · shared with care</p>
         </div>
       </section>
