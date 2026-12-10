@@ -178,7 +178,7 @@ function HomePage() {
         <div className="hero-content">
           <p className="eyebrow">A FAMILY-MANAGED LITTLE WORLD</p>
           <div className="hero-heading-row">
-            <h1>Hi, I’m <span>Noa.</span><br /><span className="gradient-text">I make room for wonder.</span></h1>
+            <h1>Hi, I’m <span>Noa.</span> <span className="gradient-text">I make room for wonder.</span></h1>
             <button
               className="hero-avatar-button"
               type="button"
