@@ -103,6 +103,7 @@ function EcoLeftSidebar({ open, onClose }: { open: boolean; onClose: () => void 
             <a href={SOURCE_URL} className="sidebar-link" target="_blank" rel="noreferrer"><ArrowUpRight size={18} /><span>Project source</span></a>
             <a href={PROJECT_URL} className="sidebar-link" target="_blank" rel="noreferrer"><Github size={18} /><span>Family-managed repository</span></a>
             <a href={PROTECTED_USERS_URL} className="sidebar-link"><UserPlus size={18} /><span>Family-only area</span></a>
+            <a href="https://simoouahbi.github.io/instagram-automation.html" className="sidebar-link" target="_blank" rel="noreferrer"><ArrowUpRight size={18} /><span>Instagram &amp; Reddit Agents</span></a>
           </nav>
           <p className="sidebar-footnote">A family-managed space, shared with care.</p>
         </div>
