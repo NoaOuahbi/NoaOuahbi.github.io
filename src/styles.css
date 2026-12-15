@@ -99,7 +99,7 @@ a { color: inherit; }
 
 .page-main { position: relative; flex: 1 1 auto; min-width: 0; min-height: 0; padding: 0 clamp(1.15rem, 4vw, 4.5rem) 2rem; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scroll-behavior: smooth; }
 .hero-section { position: relative; display: flex; align-items: center; min-height: min(660px, calc(100dvh - var(--header-height) - var(--footer-height))); padding: clamp(4rem, 10vh, 7rem) 0; overflow: visible; }
-.hero-content { position: relative; z-index: 1; width: 100%; max-width: none; margin: 0 auto; padding: clamp(1rem, 2.5vw, 2rem); border: 1px solid var(--glass-border); border-radius: 1.5rem; background: rgba(12, 14, 21, 0.58); -webkit-backdrop-filter: blur(18px) saturate(125%); backdrop-filter: blur(18px) saturate(125%); text-align: center; }
+.hero-content { position: relative; z-index: 1; width: 100%; max-width: none; margin: 0 auto; padding: clamp(1rem, 2.5vw, 2rem); border: 1px solid var(--glass-border); border-radius: 1.5rem; background: rgba(12, 14, 21, 0.58); -webkit-backdrop-filter: blur(5px) saturate(125%); backdrop-filter: blur(5px) saturate(125%); text-align: center; }
 .hero-avatar-button { display: block; flex: 0 0 auto; padding: 0; border: 0; border-radius: 10%; background: transparent; line-height: 0; cursor: pointer; }
 .hero-avatar-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 .hero-avatar { width: clamp(7.5rem, 10vw, 10rem); height: clamp(7.5rem, 10vw, 10rem); flex: 0 0 auto; border: 1px solid rgba(164, 178, 255, 0.28); border-radius: 10%; object-fit: cover; object-position: center top; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28); }
