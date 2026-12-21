@@ -1,8 +1,5 @@
 # Noa's Little World
 
-<p align="center">
-  <a href="public/assets/readme-banner.png"><img src="public/assets/readme-banner.gif" width="100%" alt="Noa&apos;s Little World: A family-managed website for little moments, playful discovery, stories, and music." /></a>
-</p>
 
 A family-managed website for little moments, playful discovery, stories, and
 music. It uses the same responsive, multi-page React/Vite structure as the
