@@ -1,5 +1,6 @@
 import React, { lazy, Suspense, useEffect, useState } from 'react';
 import SocialFollowWidget from './components/SocialFollowWidget';
+import { SocialLinksMenu } from './components/SocialLinksMenu';
 import { NOA_STORAGE_KEYS, readNoaCookie, setNoaCookie, writeSessionPreference } from './clientStorage';
 import {
   ArrowUpRight,
@@ -198,6 +199,7 @@ function HomePage() {
             <a className="primary-button logo-button hero-cta" href="https://0661619230.com/protected-users/account"><ThemeModeIcon /> 0661619230.com <ArrowUpRight size={16} /></a>
             <a className="secondary-button hero-cta" href="https://github.com/NoaOuahbi" target="_blank" rel="noreferrer"><Github size={16} /> GitHub profile <ArrowUpRight size={15} /></a>
             <a className="secondary-button hero-cta" href="/about.html"><Info size={16} /> About <ArrowUpRight size={15} /></a>
+            <SocialLinksMenu />
           </div>
            <SocialFollowWidget />
           <p className="hero-caption">Family-managed · child privacy first · shared with care</p>
