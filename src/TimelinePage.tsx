@@ -10,7 +10,7 @@ export default function TimelinePage() {
   return (
     <main id="main" className="page-main timeline-page" tabIndex={-1}>
       <section className="timeline-hero">
-        <span className="eyebrow">A GROWING STORY</span>
+        <span className="eyebrow">A GROWING STORYYYYYYYY</span>
         <h1>Little <span className="gradient-text">moments</span></h1>
         <p>A gentle collection of themes for family memories. Add only guardian-approved stories and media; keep private details offline.</p>
       </section>
